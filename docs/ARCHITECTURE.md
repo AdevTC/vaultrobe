@@ -708,8 +708,9 @@ también funciona en un clon limpio.
   ```
 
   Solo cuando cambie algo de la web (`apps/web`, o lo de `packages/core` que usa: perfiles
-  públicos, idiomas, siluetas). Los PR tienen vista previa gratis y privada.
-- **Visibilidad:** la web publicada es pública; las vistas previas, solo del equipo de Netlify.
+  públicos, idiomas, siluetas). Los PR no tienen vista previa en Netlify (solo la tendrían los que
+  van contra `web`); la compilación ya la comprueba CI.
+- **Visibilidad:** la web publicada es pública; cualquier vista previa, solo del equipo de Netlify.
 - **Variables:** las públicas van en `apps/web/.env.production`; las `LEGAL_*`, en Netlify →
   Manage → Keys and secrets.
 

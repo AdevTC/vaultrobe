@@ -216,7 +216,8 @@ Elegido: **Netlify**. Hecho el 12 dic 2026; la web está en
 2. [x] Importa el repositorio: proyecto `closeteca`, carpeta `apps/web`.
    - Publica la rama **`web`**, no `master`: cada publicación gasta 15 de los 300 créditos
      gratis del mes y a `master` llegan varios cambios al día. Si se acaban, la web se pausa hasta
-     el mes siguiente. Las vistas previas de los PR son gratis y privadas (solo tu equipo).
+     el mes siguiente. Los PR no tienen vista previa en Netlify (van contra `master`); la
+     compilación de la web ya la comprueba GitHub Actions en cada PR.
    - Publicar es cosa mía, cuando cambie algo de la web que merezca la pena (ARCHITECTURE →
      Producción).
    - Las páginas legales salen como borrador hasta el paso 13 (tus datos y la revisión). Los datos
