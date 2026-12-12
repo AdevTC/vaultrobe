@@ -73,3 +73,11 @@ project_id = "tqkjpqovfhmiltyqrulz"
 [remotes.production.auth]
 site_url = "closeteca://"
 additional_redirect_urls = ["closeteca://auth-callback"]
+
+# Google sign-in only in production: the local stack and CI run without the keys. The two values
+# come from supabase/.env (git-ignored); docs/LAUNCH.md, step 12.
+[remotes.production.auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = true
