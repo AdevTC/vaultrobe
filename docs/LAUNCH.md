@@ -117,8 +117,18 @@ organización (Closeteca), con plan Free y región Fráncfort.
 
 ## 5. fal.ai — desbloquea: recortes transparentes y detección de duplicados por foto
 
-1. [ ] Crea la cuenta en [fal.ai](https://fal.ai) y añade saldo; 10 $ dan para miles de recortes.
-2. [ ] En **Keys**, crea una y pégala en el mismo archivo: `FAL_KEY=...`
+Sin fal.ai, el escaneo funciona igual, pero cada prenda se guarda como un recorte rectangular de la
+foto, con su fondo. fal.ai es otro servicio, aparte de Claude: no va incluido en el plan Max.
+
+- **Precio** (comprobado el 11 dic 2026): 0,005 $ por recorte con SAM 3, y se hace un recorte por
+  prenda. Se paga con saldo prepagado, sin cuotas: 10 $ dan para unas 2.000 prendas. Si se acaba
+  el saldo, las prendas vuelven a guardarse con fondo; nada se rompe.
+
+1. [ ] Crea la cuenta en [fal.ai](https://fal.ai) (puedes entrar con Google o GitHub).
+2. [ ] En **Billing**, añade saldo: con 10 $ sobra para empezar.
+3. [ ] En **Keys**, crea una clave (`closeteca-prod`, con permiso de API) y pégala en
+   `supabase/functions/.env`, en una línea nueva: `FAL_KEY=...`, sin espacios ni comillas.
+   - **Yo:** la subo a Supabase con los demás secretos y compruebo que el recorte sale sin fondo.
 
 ## 6. El secreto del push
 
@@ -194,12 +204,51 @@ por hora muy bajo. Necesita el dominio (paso 2).
    - **Yo:** la ficha (textos en `apps/mobile/store/google-play.json`, capturas con
      `scripts/store-screenshots.mjs`), el cuestionario de seguridad de datos y la subida de los builds.
 
-## 12. Entrar con Apple y con Google (después de 10 y 11)
+## 12. Entrar con Google (ya) y con Apple (después del 10)
 
-- [ ] Google: crea un cliente OAuth en [console.cloud.google.com](https://console.cloud.google.com);
-  te guío cuando lleguemos.
-- [ ] Apple: identificador del servicio y clave `.p8`; te guío cuando lleguemos.
-- Los secretos los pegas tú en Supabase → Authentication → Providers.
+La app ya tiene el botón «Continuar con Google» y el inicio de sesión por el navegador (PKCE);
+está apagado hasta que exista el cliente de Google. Es gratis y no necesita la cuenta de Google
+Play. Si entras con Google con el mismo correo que ya usas, entras en la misma cuenta. Y adelanta
+el paso 8: mientras el correo de acceso sea el de Supabase, solo te llega a ti; con Google puede
+entrar cualquiera desde el primer día.
+
+**Google**
+
+1. [ ] En [console.cloud.google.com](https://console.cloud.google.com), crea un proyecto
+   `Closeteca`.
+2. [ ] Ve a **Google Auth Platform** (o **APIs y servicios → Pantalla de consentimiento**) y
+   rellénala:
+   - Nombre de la app: `Closeteca`, y tu correo de asistencia.
+   - Público: **Externo**.
+   - Permisos: no añadas ninguno; los básicos (correo, nombre y foto) ya vienen.
+   - No subas logo de momento: con logo, Google pide verificar la marca, y eso tarda días.
+3. [ ] En **Público**, pulsa **Publicar la app**. Con los permisos básicos no hay revisión. Si la
+   dejas en «Prueba», solo pueden entrar los correos que añadas como usuarios de prueba.
+4. [ ] En **Clientes**, crea un cliente OAuth:
+   - Tipo: **Aplicación web**. Nombre: `Supabase`.
+   - **URI de redireccionamiento autorizados**:
+     `https://tqkjpqovfhmiltyqrulz.supabase.co/auth/v1/callback`
+   - Los «Orígenes de JavaScript» déjalos vacíos.
+5. [ ] Copia el **ID de cliente** y el **secreto del cliente** en un archivo nuevo,
+   `supabase/.env` (Git no lo sube), así:
+
+   ```
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
+   SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
+   ```
+
+   - **Yo:** activo Google en Supabase (`config.toml` → `supabase config push`), enciendo el
+     botón en la app (`EXPO_PUBLIC_AUTH_PROVIDERS=google` en `.env.production`), subo la versión,
+     compilo el APK y te lo instalo. Tú pruebas a entrar: yo no puedo cerrar tu sesión ni entrar
+     con tu cuenta de Google.
+   - Mientras no tengamos dominio propio, la pantalla de Google dice «para continuar a
+     tqkjpqovfhmiltyqrulz.supabase.co». Con dominio, Supabase permite uno propio (es un extra de
+     pago del plan Pro); se decide con el paso 2.
+
+**Apple** (después del paso 10)
+
+- [ ] Identificador del servicio y clave `.p8`; te guío cuando lleguemos. En iPhone, Apple exige
+  ofrecer «Continuar con Apple» si hay «Continuar con Google».
 
 ## 13. Legal
 
