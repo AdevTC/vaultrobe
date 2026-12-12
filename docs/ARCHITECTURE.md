@@ -691,9 +691,9 @@ también funciona en un clon limpio.
 | `PUSH_WEBHOOK_SECRET` | secretos de Supabase (y en Vault como `push_webhook_secret`) | Que solo la base de datos pueda pedir envíos a `send-push` |
 | `EXPO_ACCESS_TOKEN` | secretos de Supabase (opcional) | Si activas la seguridad reforzada de push en Expo |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |
-| `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | Vercel (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
-| `LEGAL_REVIEWED` | Vercel (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (desarrollo) y `apps/web/.env.production` (Netlify; las mismas públicas de la app) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo. `next.config.ts` las escribe en el código del servidor al compilar, porque las funciones de Netlify no leen los `.env` |
+| `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | panel de Netlify (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
+| `LEGAL_REVIEWED` | panel de Netlify (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |
 
 ## Producción (Supabase)
 
