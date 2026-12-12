@@ -140,11 +140,26 @@ export async function completeOAuth(url: string): Promise<void> {
   await exchangeAuthCode(code);
 }
 
+/**
+ * Exchanges in flight or done, by code. On Android the same code reaches the app twice: the
+ * browser sheet returns it, and the system also opens /auth-callback with it. A code is single use,
+ * so a second exchange fails ("flow state not found") and, if it lost the race, the sign-in screen
+ * would show an error although the person is signed in. Both callers share one exchange instead.
+ */
+const exchanges = new Map<string, Promise<void>>();
+
 /** Trades the code of a sign-in redirect (OAuth or the email link) for a session. */
-export async function exchangeAuthCode(code: string): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) throw error;
+export function exchangeAuthCode(code: string): Promise<void> {
+  const known = exchanges.get(code);
+  if (known) return known;
+  const exchange = (async () => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+  })();
+  exchanges.set(code, exchange);
+  exchange.catch(() => exchanges.delete(code)); // a failed exchange may be tried again
+  return exchange;
 }
 
 // ------------------------------------------------------------------------------------- session
