@@ -125,13 +125,15 @@ foto, con su fondo. fal.ai es otro servicio, aparte de Claude: no va incluido en
   el saldo, las prendas vuelven a guardarse con fondo; nada se rompe.
 
 1. [x] Crea la cuenta en [fal.ai](https://fal.ai) (puedes entrar con Google o GitHub).
-2. [ ] En **Settings → Credits**, deja el plan en **Pay as you go** (0 $ al mes; los planes
+2. [x] En **Settings → Credits**, deja el plan en **Pay as you go** (0 $ al mes; los planes
    mensuales no hacen falta) y, en **Add credits**, compra una vez: el mínimo son 10 $. Los
    créditos caducan al año. La recarga automática (**Auto top-up**) solo actúa si la configuras:
    déjala apagada. Con saldo 0, fal rechaza los recortes y la app guarda la foto con fondo.
 3. [x] En **API Keys**, crea la clave `closeteca-prod` (permiso **API**; en **Allowed models**, solo
    `fal-ai/sam-3/image`, así no sirve para nada más si se filtrara). Pégala en
    `supabase/functions/.env`, detrás de `FAL_KEY=`, sin espacios ni comillas.
+   - Hecho el 12 dic 2026: 10 $ de saldo, sin recarga automática, y la clave en los secretos de
+     producción. Probado: SAM 3 recorta la prenda y deja fuera el fondo.
    - **Yo:** la subo a Supabase con los demás secretos y compruebo que el recorte sale sin fondo.
 
 ## 6. El secreto del push
