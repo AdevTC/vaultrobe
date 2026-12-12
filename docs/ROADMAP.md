@@ -25,14 +25,18 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Flujo de escaneo con revisión de prendas detectadas (modo demo sin claves)
 - [x] Autenticación con Supabase Auth: email con código de 6 cifras, Apple nativo en iOS y Google
       por navegador (PKCE), elección de @usuario, modo invitado con el armario de ejemplo
-- [ ] Activar Apple y Google (necesitan cuenta de Apple Developer y cliente OAuth de Google)
+- [ ] Activar Apple y Google (necesitan cuenta de Apple Developer y cliente OAuth de Google).
+  Google ya funciona en producción (12 dic 2026), en modo Prueba hasta publicarlo con el dominio;
+  falta Apple
 - [x] Sincronización local ↔ Supabase (local-first, cola de cambios offline, lápidas, URLs firmadas)
 - [x] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime): un aviso sin datos por
   canal privado dispara la sincronización normal; el sondeo queda como red de seguridad
 - [x] Funciones `scan-garments` (Claude + SAM 3, recorte transparente, borra la foto) y `suggest-outfits`, con tipos verificados
 - [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de
-  verdad, y con ellas los umbrales de duplicados (la función ya se ha ejecutado entera en local con
-  Claude simulado)
+  verdad, y con ellas los umbrales de duplicados. Ya funciona en producción con fal (unos vaqueros y
+  su cinturón, 12 dic 2026); falta probar con muchas más fotos
+- [x] Quitar el fondo a una prenda que lo conserva (escaneada sin fal o de una tienda): botón en la
+  ficha, función `remove-background` con SAM 3 por texto; 50 al mes en el plan gratis
 - [x] Eliminación de fondo en el dispositivo como vista previa instantánea, en Android (ML Kit con
   Google Play services, `modules/subject-cutout`)
 - [ ] Lo mismo en iOS con Vision (`VNGenerateForegroundInstanceMaskRequest`, iOS 17)

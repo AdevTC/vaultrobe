@@ -96,6 +96,8 @@ interface ClosetState {
 
   addGarments: (items: Garment[]) => void;
   updateGarment: (id: string, patch: Partial<Garment>) => void;
+  /** A new picture for the garment (its background removed); the old file is deleted with the next sync. */
+  replacePicture: (id: string, picture: Pick<Garment, 'imageUri' | 'imagePath' | 'imageSignature'>) => void;
   /** Deletes a garment for good, from the closet or from the history. */
   removeGarment: (id: string) => void;
   /** It left the closet: off the plans and saved outfits, into the history. */
@@ -254,6 +256,16 @@ export const useCloset = create<ClosetState>()(
             garments: s.garments.map((g) => (g.id === id ? { ...g, ...patch, updatedAt: new Date().toISOString() } : g)),
             outbox: track(s, 'garments', [id]),
           })),
+
+        replacePicture: (id, picture) =>
+          set((s) => {
+            const old = s.garments.find((g) => g.id === id)?.imagePath;
+            const outbox = track(s, 'garments', [id]);
+            return {
+              garments: s.garments.map((g) => (g.id === id ? { ...g, ...picture, updatedAt: new Date().toISOString() } : g)),
+              outbox: s.account && old && old !== picture.imagePath ? markFileRemoval(outbox, [old]) : outbox,
+            };
+          }),
 
         removeGarment: (id) =>
           set((s) => {

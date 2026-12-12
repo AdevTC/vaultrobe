@@ -4,6 +4,7 @@ import * as pushActivity from '../../../supabase/functions/_shared/activity.ts';
 import * as sharedProduct from '../../../supabase/functions/_shared/product.ts';
 import * as sharedLocale from '../../../supabase/functions/_shared/locale.ts';
 import * as sharedOrders from '../../../supabase/functions/_shared/orders.ts';
+import * as sharedSam from '../../../supabase/functions/_shared/sam.ts';
 import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
@@ -155,5 +156,29 @@ describe('fabrics in the reader’s language', () => {
       expect([locale, care(names.linen).dryer]).toEqual([locale, false]);
       expect([locale, care(names.cotton).wash]).toEqual([locale, 'machine']);
     }
+  });
+});
+
+describe('what remove-background asks SAM 3 for', () => {
+  const { samPrompts } = sharedSam;
+
+  it('has one or two English nouns for every category', () => {
+    for (const category of vocab.CATEGORY_IDS) {
+      const prompts = samPrompts(category);
+      expect([category, prompts.length >= 1 && prompts.length <= 2]).toEqual([category, true]);
+      for (const p of prompts) expect(p).toMatch(/^[a-z -]+$/);
+    }
+    expect(samPrompts('jeans')).toEqual(['jeans', 'pants']);
+  });
+
+  it('reads what an accessory is from its name, in every language', () => {
+    expect(samPrompts('accessory', 'Cinturón de cuero negro')[0]).toBe('belt');
+    expect(samPrompts('accessory', 'Black leather belt')[0]).toBe('belt');
+    expect(samPrompts('accessory', 'Écharpe en laine')[0]).toBe('scarf');
+    expect(samPrompts('accessory', 'Orologio d’acciaio')[0]).toBe('watch');
+    expect(samPrompts('accessory', 'Gürtel aus Leder')[0]).toBe('belt');
+    expect(samPrompts('accessory', 'Óculos de sol')[0]).toBe('sunglasses');
+    expect(samPrompts('accessory', 'Pañuelo de seda')).toEqual(['scarf', 'accessory']);
+    expect(samPrompts('accessory', 'Broche')).toEqual(['accessory']);
   });
 });
