@@ -3,7 +3,7 @@ import { TERMS_VERSION } from '@closeteca/core';
 import { SITE_URL } from './site';
 
 /**
- * Who runs the service, as the legal pages must say (LSSI, GDPR). Set on the server (Vercel), not
+ * Who runs the service, as the legal pages must say (LSSI, GDPR). Set on the server (Netlify), not
  * in the repository: for a sole trader these are personal details. Until they're set, the pages
  * show placeholders and a draft notice (docs/LAUNCH.md, step 13).
  */
