@@ -124,10 +124,14 @@ foto, con su fondo. fal.ai es otro servicio, aparte de Claude: no va incluido en
   prenda. Se paga con saldo prepagado, sin cuotas: 10 $ dan para unas 2.000 prendas. Si se acaba
   el saldo, las prendas vuelven a guardarse con fondo; nada se rompe.
 
-1. [ ] Crea la cuenta en [fal.ai](https://fal.ai) (puedes entrar con Google o GitHub).
-2. [ ] En **Billing**, añade saldo: con 10 $ sobra para empezar.
-3. [ ] En **Keys**, crea una clave (`closeteca-prod`, con permiso de API) y pégala en
-   `supabase/functions/.env`, en una línea nueva: `FAL_KEY=...`, sin espacios ni comillas.
+1. [x] Crea la cuenta en [fal.ai](https://fal.ai) (puedes entrar con Google o GitHub).
+2. [ ] En **Settings → Credits**, deja el plan en **Pay as you go** (0 $ al mes; los planes
+   mensuales no hacen falta) y, en **Add credits**, compra una vez: el mínimo son 10 $. Los
+   créditos caducan al año. La recarga automática (**Auto top-up**) solo actúa si la configuras:
+   déjala apagada. Con saldo 0, fal rechaza los recortes y la app guarda la foto con fondo.
+3. [x] En **API Keys**, crea la clave `closeteca-prod` (permiso **API**; en **Allowed models**, solo
+   `fal-ai/sam-3/image`, así no sirve para nada más si se filtrara). Pégala en
+   `supabase/functions/.env`, detrás de `FAL_KEY=`, sin espacios ni comillas.
    - **Yo:** la subo a Supabase con los demás secretos y compruebo que el recorte sale sin fondo.
 
 ## 6. El secreto del push
@@ -208,36 +212,43 @@ por hora muy bajo. Necesita el dominio (paso 2).
 
 La app ya tiene el botón «Continuar con Google» y el inicio de sesión por el navegador (PKCE);
 está apagado hasta que exista el cliente de Google. Es gratis y no necesita la cuenta de Google
-Play. Si entras con Google con el mismo correo que ya usas, entras en la misma cuenta. Y adelanta
-el paso 8: mientras el correo de acceso sea el de Supabase, solo te llega a ti; con Google puede
-entrar cualquiera desde el primer día.
+Play. Si entras con Google con el mismo correo que ya usas, entras en la misma cuenta.
+
+Para que entre cualquiera, Google pide publicar la app, y publicarla exige una página principal y
+enlaces a la privacidad y las condiciones en un dominio propio (pasos 2 y 9). Hasta entonces la app
+está en «Prueba»: solo entran los usuarios de prueba que añadas, hasta 100.
 
 **Google**
 
-1. [ ] En [console.cloud.google.com](https://console.cloud.google.com), crea un proyecto
-   `Closeteca`.
-2. [ ] Ve a **Google Auth Platform** (o **APIs y servicios → Pantalla de consentimiento**) y
+1. [x] En [console.cloud.google.com](https://console.cloud.google.com), crea un proyecto
+   `Closeteca` (ID `closeteca`). Hecho el 12 dic 2026; Google obliga a vincularle una cuenta de
+   facturación, pero el inicio de sesión con Google no cuesta nada.
+2. [x] Ve a **Google Auth Platform** (o **APIs y servicios → Pantalla de consentimiento**) y
    rellénala:
    - Nombre de la app: `Closeteca`, y tu correo de asistencia.
    - Público: **Externo**.
    - Permisos: no añadas ninguno; los básicos (correo, nombre y foto) ya vienen.
    - No subas logo de momento: con logo, Google pide verificar la marca, y eso tarda días.
-3. [ ] En **Público**, pulsa **Publicar la app**. Con los permisos básicos no hay revisión. Si la
-   dejas en «Prueba», solo pueden entrar los correos que añadas como usuarios de prueba.
-4. [ ] En **Clientes**, crea un cliente OAuth:
+3. [x] En **Público → Usuarios de prueba**, añade los correos que vayan a probar (tú ya estás).
+4. [ ] Con el dominio y la web (pasos 2 y 9): en **Información de la marca**, pon la página
+   principal (`https://closeteca.com`), la privacidad (`/es/privacy`), las condiciones
+   (`/es/terms`) y el dominio autorizado `closeteca.com`. Después, en **Público**, pulsa
+   **Publicar la app**. Con los permisos básicos y sin logo no hay revisión.
+5. [x] En **Clientes**, crea un cliente OAuth:
    - Tipo: **Aplicación web**. Nombre: `Supabase`.
    - **URI de redireccionamiento autorizados**:
      `https://tqkjpqovfhmiltyqrulz.supabase.co/auth/v1/callback`
    - Los «Orígenes de JavaScript» déjalos vacíos.
-5. [ ] Copia el **ID de cliente** y el **secreto del cliente** en un archivo nuevo,
-   `supabase/.env` (Git no lo sube), así:
+6. [x] Copia el **ID de cliente** y el **secreto del cliente** en `supabase/.env` (Git no lo
+   sube; ya tiene las dos líneas vacías), así:
 
    ```
    SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=...
    SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=...
    ```
 
-   - **Yo:** activo Google en Supabase (`config.toml` → `supabase config push`), enciendo el
+   - **Yo:** activo Google en Supabase (`[remotes.production.auth.external.google]` en
+     `config.toml`; se sube con una copia sin las plantillas de correo, ver ARCHITECTURE), enciendo el
      botón en la app (`EXPO_PUBLIC_AUTH_PROVIDERS=google` en `.env.production`), subo la versión,
      compilo el APK y te lo instalo. Tú pruebas a entrar: yo no puedo cerrar tu sesión ni entrar
      con tu cuenta de Google.
