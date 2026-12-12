@@ -1,7 +1,7 @@
-import { availableActions, careFor, costPerWear, formatSize, idleDays, IDLE_DAYS, indexWears, keepFor, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
+import { availableActions, careFor, costPerWear, formatSize, hasBackground, idleDays, IDLE_DAYS, indexWears, keepFor, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,6 +14,7 @@ import { Icon } from '@/components/ui/icon';
 import { ModalHeader } from '@/components/ui/screen';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
+import { CutoutError, removeBackground } from '@/lib/ai';
 import { confirmDestructive, haptic, toast } from '@/lib/feedback';
 import { formatDate, formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -26,7 +27,9 @@ export default function GarmentScreen() {
   const garment = useGarment(id);
   const gone = useCloset((s) => s.retired.some((g) => g.id === id));
   const logs = useCloset((s) => s.wearLogs);
-  const { applyAction, logWear, updateGarment, removeGarment } = useCloset.getState();
+  const signedIn = useCloset((s) => s.account !== null);
+  const { applyAction, logWear, updateGarment, replacePicture, removeGarment } = useCloset.getState();
+  const [cutting, setCutting] = useState(false);
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
@@ -61,6 +64,21 @@ export default function GarmentScreen() {
     ...(care.wash === 'dryClean' ? [] : [t(care.dryer ? 'care.withDryer' : 'care.noDryer')]),
   ].join(', ');
 
+  const cutOut = async () => {
+    setCutting(true);
+    try {
+      replacePicture(garment.id, await removeBackground(garment));
+      haptic.success();
+      toast(t('garment.backgroundRemoved'));
+    } catch (e) {
+      haptic.warning();
+      const code = e instanceof CutoutError ? e.code : 'failed';
+      toast(t(code === 'no_garment' ? 'garment.backgroundNoGarment' : code === 'quota_exceeded' ? 'garment.backgroundQuota' : 'garment.backgroundFailed'));
+    } finally {
+      setCutting(false);
+    }
+  };
+
   const run = (action: LaundryAction) => {
     haptic.success();
     if (action === 'wear') logWear([...(logs.find((l) => l.date === today)?.garmentIds ?? []), garment.id], today);
@@ -93,6 +111,15 @@ export default function GarmentScreen() {
         <View style={[styles.stage, { height: contentWidth * 0.9, borderRadius: radii.sheet, backgroundColor: colors.garmentStage }]}>
           <GarmentArt garment={garment} size={contentWidth * 0.72} />
         </View>
+
+        {signedIn && hasBackground(garment) ? (
+          <View style={{ gap: 6, marginTop: -12 }}>
+            <Button label={t(cutting ? 'garment.removingBackground' : 'garment.removeBackground')} icon="wand" variant="secondary" size="sm" loading={cutting} onPress={() => void cutOut()} />
+            <Txt variant="caption" color="textMuted" style={{ textAlign: 'center' }}>
+              {t('garment.removeBackgroundHint')}
+            </Txt>
+          </View>
+        ) : null}
 
         <View style={{ gap: 8 }}>
           <Txt variant="title">{garment.name}</Txt>

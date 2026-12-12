@@ -57,6 +57,9 @@ verify_jwt = true
 [functions.suggest-outfits]
 verify_jwt = true
 
+[functions.remove-background]
+verify_jwt = true
+
 [functions.delete-account]
 verify_jwt = true
 

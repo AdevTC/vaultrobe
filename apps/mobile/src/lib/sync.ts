@@ -50,7 +50,7 @@ const setStatus = (status: SyncStatus) => useSyncStatus.setState({ status });
 
 const PAGE = 1000; // supabase/config.toml [api] max_rows
 const CHUNK = 200;
-const IMAGE_URL_TTL = 60 * 60 * 24 * 365; // seconds; refreshed a month before it runs out
+export const IMAGE_URL_TTL = 60 * 60 * 24 * 365; // seconds; refreshed a month before it runs out
 const DEBOUNCE_MS = 1500;
 const POLL_MS = 3 * 60_000;
 /** With live sync connected, polling is only a safety net: every this many rounds. */

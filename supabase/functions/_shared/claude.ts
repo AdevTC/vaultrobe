@@ -20,13 +20,15 @@ export function anthropic(): Anthropic {
   return client;
 }
 
-export type UsageKind = 'scan' | 'stylist' | 'import';
+export type UsageKind = 'scan' | 'stylist' | 'import' | 'cutout';
 
 /** Free plan limits. Pro and Pro+ are unlimited (fair use). */
 const FREE_LIMITS: Record<UsageKind, { max: number; window: 'month' | 'day' }> = {
   scan: { max: 10, window: 'month' },
   stylist: { max: 3, window: 'day' },
   import: { max: 30, window: 'month' },
+  // Removing the background of a garment you already have (one SAM 3 call, two at most).
+  cutout: { max: 50, window: 'month' },
 };
 
 export async function withinQuota(admin: SupabaseClient, userId: string, kind: UsageKind): Promise<boolean> {

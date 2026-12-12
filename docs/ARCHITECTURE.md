@@ -10,7 +10,8 @@ closeteca/
 │                    (tipos, taxonomía, colada, outfits, tallas, estadísticas, i18n, tokens)
 ├─ supabase/
 │  ├─ migrations/    Postgres + RLS (perfiles, prendas, usos, outfits, social, mercado)
-│  └─ functions/     Edge Functions (Deno): scan-garments, suggest-outfits
+│  └─ functions/     Edge Functions (Deno): scan-garments, remove-background, import-garment,
+│                    import-order, suggest-outfits, delete-account
 └─ docs/
 ```
 
@@ -165,6 +166,30 @@ entera con `npx supabase functions serve --env-file <archivo>`, usando
 
 Límite conocido: el recorte se hace en la propia función. Con muchas prendas grandes puede
 acercarse al límite de CPU de las Edge Functions; si pasa, mover el paso 3 a una cola.
+
+## Quitar el fondo a una prenda (Edge Function `remove-background`)
+
+Una prenda puede conservar el fondo: se escaneó sin fal, o vino de una tienda con el fondo blanco.
+El servidor guarda los recortes transparentes como PNG y el resto como JPEG, así que la extensión de
+`imagePath` lo dice (`hasBackground`, core). En la ficha de esas prendas, con cuenta, hay un botón
+«Quitar el fondo»:
+
+```
+POST { imagePath, category, name } ──► comprueba que la foto es de la carpeta del usuario
+   0. Cuota: plan gratis = 50 recortes/mes (usage_events, kind "cutout")
+   1. SAM 3 en fal.ai con un texto: el nombre en inglés de la categoría ("jeans") y, si no
+      encuentra nada, uno más amplio ("pants"); en accesorios, lo que diga el nombre ("Cinturón"
+      → "belt"). _shared/sam.ts; el test de paridad comprueba que cubre todas las categorías
+   2. Une las máscaras (los dos zapatos de un par), recorta con margen → PNG transparente
+   3. Lo guarda junto al antiguo y devuelve la ruta y la firma de color
+```
+
+Por qué texto y no una caja: en una foto que ya es un recorte de la prenda, una caja de toda la imagen
+hace que SAM 3 elija el fondo; con el nombre de la prenda acierta. La foto viaja dentro de la petición
+(base64): ningún enlace a ella sale del servidor. La app firma la ruta nueva con su propio cliente,
+cambia la foto de la prenda y borra la antigua en la siguiente sincronización (`markFileRemoval`).
+Errores: `no_garment` (no encuentra la prenda, se queda como estaba), `already_cut`,
+`quota_exceeded`.
 
 ## Importar desde una tienda (Edge Function `import-garment`)
 

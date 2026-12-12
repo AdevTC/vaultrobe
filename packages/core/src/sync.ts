@@ -465,6 +465,15 @@ export function signedUrlExpiry(url: string | undefined): number | null {
   }
 }
 
+/**
+ * Does the garment's stored picture still have its background? The server keeps a transparent
+ * cut-out as PNG and only a plain crop as JPEG (scan without fal, or a shop photo on white), so the
+ * extension says. Only those can go through remove-background.
+ */
+export function hasBackground(g: Pick<Garment, 'imagePath'>): boolean {
+  return !!g.imagePath && /\.jpe?g$/i.test(g.imagePath);
+}
+
 /** Should this garment get a fresh signed URL for its cut-out? */
 export function needsImageUrl(g: Pick<Garment, 'imagePath' | 'imageUri'>, now: number, marginMs = 30 * 86_400_000): boolean {
   if (!g.imagePath) return false;

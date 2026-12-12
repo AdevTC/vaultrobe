@@ -102,6 +102,79 @@ export function hasTransparency(bitmap: Uint8ClampedArray | Uint8Array): boolean
   return false;
 }
 
+/** How opaque each pixel of a mask makes the garment: by alpha if it has any, else white-on-black. */
+function maskAlpha(mask: Uint8ClampedArray | Uint8Array): (i: number) => number {
+  return hasTransparency(mask) ? (i) => mask[i + 3]! : (i) => Math.round(mask[i]! * 0.299 + mask[i + 1]! * 0.587 + mask[i + 2]! * 0.114);
+}
+
+/**
+ * SAM 3 masks for what a text prompt names, as PNG bytes: one per thing found (both shoes of a
+ * pair), the clearly weaker ones left out. Empty when it finds nothing; null without fal.
+ */
+export async function segmentByText(imageUrl: string, prompt: string): Promise<Uint8Array[] | null> {
+  const key = Deno.env.get('FAL_KEY');
+  if (!key) return null;
+  fal.config({ credentials: key });
+  const result = await fal.subscribe('fal-ai/sam-3/image', {
+    input: { image_url: imageUrl, prompt, apply_mask: false, output_format: 'png', return_multiple_masks: true, max_masks: 4, include_scores: true },
+  });
+  const data = result.data as { masks?: Array<{ url: string }>; scores?: number[] };
+  const masks = data.masks ?? [];
+  const best = Math.max(0, ...(data.scores ?? []));
+  const kept = masks.filter((_, i) => data.scores?.[i] === undefined || data.scores[i]! >= Math.max(0.3, best * 0.6));
+  const bytes = await Promise.all(kept.map(async (m) => {
+    const res = await fetch(m.url);
+    return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+  }));
+  return bytes.filter((b): b is Uint8Array => b !== null);
+}
+
+/** Below this share of the picture, a mask is a speck SAM latched onto, not the garment. */
+const MIN_COVERAGE = 0.02;
+
+/**
+ * A picture with its background made transparent: the masks together (a pair of shoes is two)
+ * decide what stays, and the result is cropped to them. Null when they cover next to nothing.
+ */
+export async function cutoutFromMasks(photo: Image, maskBytes: Uint8Array[]): Promise<{ bytes: Uint8Array; type: string; signature: string | null } | null> {
+  const { width, height } = photo;
+  const alpha = new Uint8Array(width * height);
+  for (const bytes of maskBytes) {
+    const mask = (await Image.decode(bytes)) as Image;
+    if (mask.width !== width || mask.height !== height) mask.resize(width, height);
+    const at = maskAlpha(mask.bitmap);
+    for (let p = 0; p < alpha.length; p++) alpha[p] = Math.max(alpha[p]!, at(p * 4));
+  }
+
+  let count = 0, x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (alpha[y * width + x]! < 128) continue;
+      count++;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (count < width * height * MIN_COVERAGE) return null;
+
+  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04);
+  const x = clamp(x0 - pad, 0, width - 1);
+  const y = clamp(y0 - pad, 0, height - 1);
+  const w = clamp(x1 + 1 + pad, x + 1, width) - x;
+  const h = clamp(y1 + 1 + pad, y + 1, height) - y;
+  const piece = photo.clone();
+  const b = piece.bitmap;
+  for (let p = 0; p < alpha.length; p++) b[p * 4 + 3] = alpha[p]!;
+  piece.crop(x, y, w, h);
+  if (Math.max(piece.width, piece.height) > CUTOUT_LONG_EDGE) {
+    if (piece.width >= piece.height) piece.resize(CUTOUT_LONG_EDGE, Image.RESIZE_AUTO);
+    else piece.resize(Image.RESIZE_AUTO, CUTOUT_LONG_EDGE);
+  }
+  return { bytes: await piece.encode(), type: 'image/png', signature: imageSignature(piece.bitmap, piece.width, piece.height) };
+}
+
 /**
  * Crops the garment out of the photo. With a mask, everything outside it becomes transparent:
  * a white-on-black mask is read by brightness, a mask that already has transparency by alpha.
@@ -119,12 +192,9 @@ async function cutout(photo: Image, box: Box, maskBytes: Uint8Array | null): Pro
     const mask = (await Image.decode(maskBytes)) as Image;
     if (mask.width !== photo.width || mask.height !== photo.height) mask.resize(photo.width, photo.height);
     mask.crop(x, y, w, h);
-    const m = mask.bitmap;
-    const hasAlpha = hasTransparency(m);
+    const at = maskAlpha(mask.bitmap);
     const p = piece.bitmap;
-    for (let i = 0; i < p.length; i += 4) {
-      p[i + 3] = hasAlpha ? m[i + 3]! : Math.round(m[i]! * 0.299 + m[i + 1]! * 0.587 + m[i + 2]! * 0.114);
-    }
+    for (let i = 0; i < p.length; i += 4) p[i + 3] = at(i);
   }
 
   if (Math.max(piece.width, piece.height) > CUTOUT_LONG_EDGE) {

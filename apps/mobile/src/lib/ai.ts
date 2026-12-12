@@ -33,6 +33,7 @@ import { currentLocale } from './i18n';
 import { readShopPage } from './page-reader';
 import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
+import { IMAGE_URL_TTL } from './sync';
 
 export interface ScanResult {
   garments: Garment[];
@@ -119,6 +120,36 @@ export async function scanPhoto(uri: string, seed: number, locale: Locale): Prom
   });
   if (error) throw error;
   return { garments: (data?.garments ?? []).map(fromDetected), demo: false };
+}
+
+/** The garment's new picture, without its background. */
+export type GarmentPicture = Required<Pick<Garment, 'imageUri' | 'imagePath'>> & Pick<Garment, 'imageSignature'>;
+
+export type CutoutErrorCode = 'no_garment' | 'quota_exceeded' | 'failed';
+
+export class CutoutError extends Error {
+  constructor(readonly code: CutoutErrorCode) {
+    super(code);
+  }
+}
+
+/**
+ * A garment whose stored picture still has its background (hasBackground) → the same picture cut
+ * out by SAM 3 on the server. Only for an account: the demo's garments are drawn, not photographed.
+ */
+export async function removeBackground(g: Pick<Garment, 'imagePath' | 'category' | 'name'>): Promise<GarmentPicture> {
+  if (!supabase || !accountId() || !g.imagePath) throw new CutoutError('failed');
+  const { data, error } = await supabase.functions.invoke<{ imagePath: string; cutoutUrl: string; signature: string | null }>('remove-background', {
+    body: { imagePath: g.imagePath, category: g.category, name: g.name },
+  });
+  if (error || !data) {
+    const code = error ? await functionError(error) : null;
+    throw new CutoutError(code === 'no_garment' || code === 'quota_exceeded' ? code : 'failed');
+  }
+  // Signed here, like every picture the app shows: with the app's own address and a link that lasts
+  // a year (the function's address is the server's own, unreachable from a phone on a local stack).
+  const signed = await supabase.storage.from('garments').createSignedUrl(data.imagePath, IMAGE_URL_TTL);
+  return { imageUri: signed.data?.signedUrl ?? data.cutoutUrl, imagePath: data.imagePath, imageSignature: data.signature ?? undefined };
 }
 
 /** What import-garment adds: where it was bought. */

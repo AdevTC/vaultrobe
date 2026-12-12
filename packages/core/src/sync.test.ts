@@ -9,6 +9,7 @@ import {
   acknowledge,
   emptyOutbox,
   garmentToRow,
+  hasBackground,
   latestCursor,
   mark,
   markFileRemoval,
@@ -256,6 +257,14 @@ describe('signed image urls', () => {
     expect(needsImageUrl({ imagePath: 'u/a.png', imageUri: url(now / 1000 + 86_400) }, now)).toBe(true);
     expect(needsImageUrl({ imagePath: 'u/a.png', imageUri: url(now / 1000 + 200 * 86_400) }, now)).toBe(false);
     expect(needsImageUrl({ imageUri: 'file:///x.png' }, now)).toBe(false);
+  });
+
+  it('knows a stored picture still has its background by its format', () => {
+    expect(hasBackground({ imagePath: 'u/a.jpg' })).toBe(true);
+    expect(hasBackground({ imagePath: 'u/a.JPEG' })).toBe(true);
+    expect(hasBackground({ imagePath: 'u/a.png' })).toBe(false);
+    expect(hasBackground({ imagePath: 'u/a.webp' })).toBe(false);
+    expect(hasBackground({})).toBe(false);
   });
 });
 
