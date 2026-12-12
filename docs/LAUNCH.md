@@ -209,11 +209,18 @@ libres el 12 de diciembre de 2026:
 - **Vercel** → `closeteca.vercel.app`. Su plan gratis (Hobby) es solo para uso personal no
   comercial; una app que va a cobrar Pro necesita el plan Pro (20 $ al mes).
 
-1. [ ] Crea la cuenta con GitHub en la que elijas.
-2. [ ] Importa `AdevTC/closeteca` (Netlify: **Add new project**; Vercel: **Add New → Project**).
-   - **Yo**, con tu sesión: carpeta `apps/web`, variables, primer despliegue y el nombre
-     `closeteca`; más adelante, el dominio.
-   - Las páginas legales salen como borrador hasta el paso 13 (tus datos y la revisión).
+Elegido: **Netlify**. Hecho el 12 dic 2026; la web está en
+[closeteca.netlify.app](https://closeteca.netlify.app).
+
+1. [x] Crea la cuenta (con Google) y conecta GitHub con acceso solo a `AdevTC/closeteca`.
+2. [x] Importa el repositorio: proyecto `closeteca`, carpeta `apps/web`.
+   - Publica la rama **`web`**, no `master`: cada publicación gasta 15 de los 300 créditos
+     gratis del mes y a `master` llegan varios cambios al día. Si se acaban, la web se pausa hasta
+     el mes siguiente. Las vistas previas de los PR son gratis y privadas (solo tu equipo).
+   - Publicar es cosa mía, cuando cambie algo de la web que merezca la pena (ARCHITECTURE →
+     Producción).
+   - Las páginas legales salen como borrador hasta el paso 13 (tus datos y la revisión). Los datos
+     `LEGAL_*` van en Netlify → Manage → Keys and secrets, no en el repositorio.
 
 ## 10. Apple Developer Program (99 € al año) — desbloquea: iPhone, TestFlight y App Store
 
@@ -265,7 +272,7 @@ está en «Prueba»: solo entran los usuarios de prueba que añadas, hasta 100.
    - No subas logo de momento: con logo, Google pide verificar la marca, y eso tarda días.
 3. [x] En **Público → Usuarios de prueba**, añade los correos que vayan a probar (tú ya estás).
 4. [ ] Con la web (paso 9; vale el subdominio gratis): en **Información de la marca**, pon la
-   página principal (por ejemplo `https://closeteca.netlify.app`), la privacidad (`/es/privacy`),
+   página principal (`https://closeteca.netlify.app`), la privacidad (`/es/privacy`),
    las condiciones (`/es/terms`) y, como dominio autorizado, el subdominio entero
    (`closeteca.netlify.app`). Sin esos enlaces, Google no deja publicar. Con el dominio propio,
    los cambias por `closeteca.com`. Después, en **Público**, pulsa

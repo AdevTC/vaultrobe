@@ -695,6 +695,24 @@ también funciona en un clon limpio.
 | `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | panel de Netlify (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
 | `LEGAL_REVIEWED` | panel de Netlify (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |
 
+## Producción (web, Netlify)
+
+- **Proyecto:** `closeteca` en Netlify (equipo gratis del fundador), carpeta `apps/web`, en
+  [closeteca.netlify.app](https://closeteca.netlify.app) hasta que haya dominio propio.
+- **Se publica la rama `web`, no `master`.** El plan gratis trae 300 créditos al mes y cada
+  publicación gasta 15; si se acaban, la web se pausa hasta el mes siguiente. Para publicar lo que
+  hay en `master`:
+
+  ```bash
+  git fetch origin && git push origin origin/master:refs/heads/web
+  ```
+
+  Solo cuando cambie algo de la web (`apps/web`, o lo de `packages/core` que usa: perfiles
+  públicos, idiomas, siluetas). Los PR tienen vista previa gratis y privada.
+- **Visibilidad:** la web publicada es pública; las vistas previas, solo del equipo de Netlify.
+- **Variables:** las públicas van en `apps/web/.env.production`; las `LEGAL_*`, en Netlify →
+  Manage → Keys and secrets.
+
 ## Producción (Supabase)
 
 - **Proyecto:** `closeteca` (`tqkjpqovfhmiltyqrulz`), en la organización Closeteca, Fráncfort, plan Free.

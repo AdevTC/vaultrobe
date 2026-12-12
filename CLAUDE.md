@@ -58,6 +58,7 @@ node scripts/dev.mjs landing  # landing en :3000 (landing-demo: sin Supabase, co
 node scripts/android.mjs emulator|apk|install|dev [--local]  # emulador, APK (ver ARCHITECTURE)
 node scripts/store-screenshots.mjs [es en …]  # capturas de tienda desde el emulador
 node scripts/version.mjs [bump|minor]  # la versión de la app; bump en cada PR que la cambia
+git push origin origin/master:refs/heads/web  # publica la web en Netlify (gasta créditos: solo si cambia la web)
 npx supabase start        # Supabase local en Docker (API :54321, correos de prueba en Mailpit :54324)
 npx supabase test db      # pruebas de RLS y sincronización (supabase/tests/database)
 ```
