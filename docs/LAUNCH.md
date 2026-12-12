@@ -272,12 +272,14 @@ está en «Prueba»: solo entran los usuarios de prueba que añadas, hasta 100.
    - Permisos: no añadas ninguno; los básicos (correo, nombre y foto) ya vienen.
    - No subas logo de momento: con logo, Google pide verificar la marca, y eso tarda días.
 3. [x] En **Público → Usuarios de prueba**, añade los correos que vayan a probar (tú ya estás).
-4. [ ] Con la web (paso 9; vale el subdominio gratis): en **Información de la marca**, pon la
+4. [x] Con la web (paso 9; vale el subdominio gratis): en **Información de la marca**, pon la
    página principal (`https://closeteca.netlify.app`), la privacidad (`/es/privacy`),
    las condiciones (`/es/terms`) y, como dominio autorizado, el subdominio entero
    (`closeteca.netlify.app`). Sin esos enlaces, Google no deja publicar. Con el dominio propio,
    los cambias por `closeteca.com`. Después, en **Público**, pulsa
    **Publicar la app**. Con los permisos básicos y sin logo no hay revisión.
+   - Hecho el 12 dic 2026: está **En producción** y cualquiera con cuenta de Google puede entrar.
+     Google confirma que no hace falta verificar nada, porque no pedimos permisos sensibles.
 5. [x] En **Clientes**, crea un cliente OAuth:
    - Tipo: **Aplicación web**. Nombre: `Supabase`.
    - **URI de redireccionamiento autorizados**:
@@ -299,6 +301,10 @@ está en «Prueba»: solo entran los usuarios de prueba que añadas, hasta 100.
    - Mientras no tengamos dominio propio, la pantalla de Google dice «para continuar a
      tqkjpqovfhmiltyqrulz.supabase.co». Con dominio, Supabase permite uno propio (es un extra de
      pago del plan Pro); se decide con el paso 2.
+   - Opcional: **verificar la marca** para que la pantalla diga «Closeteca» en vez de esa
+     dirección. Hay que demostrar que la web es nuestra en Google Search Console (una etiqueta en
+     la web, la pongo yo) y enviarla a revisión, que tarda unos días. Si se hace con
+     `closeteca.netlify.app`, al pasar a `closeteca.com` hay que repetirla: mejor con el dominio.
 
 **Apple** (después del paso 10)
 
