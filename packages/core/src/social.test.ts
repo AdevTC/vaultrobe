@@ -294,7 +294,7 @@ describe('privacy', () => {
     expect(visibleTo('friends', 'follower')).toBe(true);
     expect(visibleTo('friends', 'anyone')).toBe(false);
     expect(visibleTo('private', 'follower')).toBe(false);
-    expect(profileUrl('ana.garcia')).toBe('https://closeteca.com/u/ana.garcia');
+    expect(profileUrl('ana.garcia')).toBe('https://closeteca.netlify.app/u/ana.garcia');
     const row: ProfileRow = { id: 'x', handle: 'ana', name: 'Ana', avatar_hue: 3, city: null, locale: 'es', plan: 'free', is_private: false, closet_visibility: 'public' };
     const profile = rowToProfile(row, []);
     expect(profile).toMatchObject({ isPrivate: false, closetVisibility: 'public' });

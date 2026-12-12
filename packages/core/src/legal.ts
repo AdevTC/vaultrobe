@@ -10,7 +10,7 @@ export const TERMS_VERSION = '2026-12-09';
 export type LegalPage = 'privacy' | 'terms' | 'delete-account';
 
 /**
- * The legal pages live on the website, in the app's language: closeteca.com/fr/privacy. The text
+ * The legal pages live on the website, in the app's language: <web>/fr/privacy. The text
  * itself is Spanish or English; the other languages show the English one with a note in theirs.
  */
 export const legalUrl = (page: LegalPage, locale: Locale) => `${PUBLIC_WEB}/${locale}/${page}`;
