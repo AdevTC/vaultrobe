@@ -60,15 +60,27 @@ compraventa. Consúltalo con un gestor.
 
 ## 2. Dominio y marca
 
-- [ ] **Compra `closeteca.com`.** Recomiendo Cloudflare Registrar, que vende a precio de coste y
+**Se puede empezar sin dominio.** La web va en un subdominio gratis (paso 9) y `closeteca.com` se
+compra más adelante: se añade al mismo proyecto y el subdominio sigue funcionando. Mientras tanto:
+- Google se publica con el subdominio (paso 12.4).
+- Lo único que de verdad necesita dominio propio es el correo propio (paso 8). Sin él, la gente
+  nueva entra con Google; el paso 8 explica una solución provisional.
+- Al cambiar al dominio: actualizo `NEXT_PUBLIC_SITE_URL`, los enlaces de la app y de las fichas,
+  y tú cambias los de la marca de Google (paso 12.4).
+
+- [ ] **Compra `closeteca.com`** (cuando quieras). Recomiendo Cloudflare Registrar, que vende a precio de coste y
   tiene buen DNS: un `.com` cuesta unos 10 $ al año. Si quieres proteger el nombre, compra también
   `closeteca.app` (unos 15 $) y `closeteca.es`. Si Cloudflare no te ofrece el `.es`, cualquier
   registrador español lo vende. La web y los enlaces de la app usan `closeteca.com`.
   - Yo, con tu sesión en Cloudflare: los registros DNS de la web y del correo.
-- [ ] **Registra la marca:**
+- [ ] **Registra la marca** (no es obligatorio; protege el nombre: nadie más puede usar «Closeteca»
+  para una app o un servicio parecido, y te evita tener que cambiarlo si otro lo registra antes):
   - En la EUIPO, para toda la UE: unos 850 € con una clase, 50 € la segunda y 150 € cada una a
     partir de la tercera.
-  - O en la OEPM, solo para España: bastante menos.
+  - O en la OEPM, solo para España: unos 150 € la primera clase por internet (consulta la tabla de
+    tasas del año en oepm.es).
+  - Antes, busca en [TMview](https://www.tmdn.org/tmview/) que nadie tenga ya una marca igual o
+    parecida en esas clases.
   - Clases recomendadas: **9** (app), **42** (software como servicio) y, más adelante, **35**
     (compraventa).
   - Mejor como marca mixta, con el logo (paso 0).
@@ -168,7 +180,13 @@ Para Android no hace falta ninguna cuenta: compilo la app en tu PC y pruebo en u
 ## 8. Correo propio para los códigos de acceso — desbloquea: que cualquiera pueda entrar
 
 El correo que trae Supabase solo sirve para pruebas: envía a los miembros del equipo y con un límite
-por hora muy bajo. Necesita el dominio (paso 2).
+por hora muy bajo. Resend necesita el dominio (paso 2).
+
+**Provisional, sin dominio:** una cuenta de Gmail solo para la app (por ejemplo
+`closeteca.app@gmail.com`, nunca tu correo personal) con verificación en dos pasos y una
+**contraseña de aplicación**. En Supabase → SMTP Settings: host `smtp.gmail.com`, puerto `465`,
+usuario y remitente ese Gmail, contraseña la de aplicación (la pegas tú). Gmail deja unos 500 correos
+al día: de sobra para empezar. Cuando compres el dominio, pasamos a Resend.
 
 1. [ ] Crea la cuenta en [resend.com](https://resend.com). El plan gratis da 3.000 correos al mes.
 2. [ ] En **Domains**, añade tu dominio (por ejemplo `mail.<dominio>`).
@@ -182,13 +200,27 @@ por hora muy bajo. Necesita el dominio (paso 2).
      `EXPO_PUBLIC_AUTH_EMAIL=link` de `apps/mobile/.env.production` para que la app vuelva a pedir el
      código, y compruebo que llega.
 
-## 9. Vercel (la web) — desbloquea: landing, perfiles públicos y páginas legales
+## 9. La web — desbloquea: landing, perfiles públicos, páginas legales y publicar Google
 
-1. [ ] Crea la cuenta en [vercel.com/signup](https://vercel.com/signup) con GitHub.
-2. [ ] **Add New → Project** e importa `AdevTC/closeteca`.
-   - **Yo**, con tu sesión: carpeta raíz `apps/web`, variables, primer despliegue y el dominio.
+Sin dominio, en un subdominio gratis. Los dos sirven para Next.js 16 y los dos nombres estaban
+libres el 12 de diciembre de 2026:
+- **Netlify** → `closeteca.netlify.app`. Su plan gratis permite uso comercial. Es la opción si no
+  quieres pagar nada.
+- **Vercel** → `closeteca.vercel.app`. Su plan gratis (Hobby) es solo para uso personal no
+  comercial; una app que va a cobrar Pro necesita el plan Pro (20 $ al mes).
+
+1. [ ] Crea la cuenta con GitHub en la que elijas.
+2. [ ] Importa `AdevTC/closeteca` (Netlify: **Add new project**; Vercel: **Add New → Project**).
+   - **Yo**, con tu sesión: carpeta `apps/web`, variables, primer despliegue y el nombre
+     `closeteca`; más adelante, el dominio.
+   - Las páginas legales salen como borrador hasta el paso 13 (tus datos y la revisión).
 
 ## 10. Apple Developer Program (99 € al año) — desbloquea: iPhone, TestFlight y App Store
+
+Solo hace falta para iPhone. Se puede lanzar primero en Android y darse de alta aquí cuando vayamos
+a por iOS. Sin la cuenta no hay App Store ni TestFlight, y desde Windows tampoco se puede instalar
+en un iPhone. Apple solo lo regala a organizaciones sin ánimo de lucro, centros educativos y
+administraciones.
 
 1. [ ] Necesitas un Apple ID con verificación en dos pasos. Date de alta en
    [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/) como
@@ -232,9 +264,11 @@ está en «Prueba»: solo entran los usuarios de prueba que añadas, hasta 100.
    - Permisos: no añadas ninguno; los básicos (correo, nombre y foto) ya vienen.
    - No subas logo de momento: con logo, Google pide verificar la marca, y eso tarda días.
 3. [x] En **Público → Usuarios de prueba**, añade los correos que vayan a probar (tú ya estás).
-4. [ ] Con el dominio y la web (pasos 2 y 9): en **Información de la marca**, pon la página
-   principal (`https://closeteca.com`), la privacidad (`/es/privacy`), las condiciones
-   (`/es/terms`) y el dominio autorizado `closeteca.com`. Después, en **Público**, pulsa
+4. [ ] Con la web (paso 9; vale el subdominio gratis): en **Información de la marca**, pon la
+   página principal (por ejemplo `https://closeteca.netlify.app`), la privacidad (`/es/privacy`),
+   las condiciones (`/es/terms`) y, como dominio autorizado, el subdominio entero
+   (`closeteca.netlify.app`). Sin esos enlaces, Google no deja publicar. Con el dominio propio,
+   los cambias por `closeteca.com`. Después, en **Público**, pulsa
    **Publicar la app**. Con los permisos básicos y sin logo no hay revisión.
 5. [x] En **Clientes**, crea un cliente OAuth:
    - Tipo: **Aplicación web**. Nombre: `Supabase`.
