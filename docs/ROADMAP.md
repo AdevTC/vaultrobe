@@ -26,7 +26,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Autenticación con Supabase Auth: email con código de 6 cifras, Apple nativo en iOS y Google
       por navegador (PKCE), elección de @usuario, modo invitado con el armario de ejemplo
 - [ ] Activar Apple y Google (necesitan cuenta de Apple Developer y cliente OAuth de Google).
-  Google ya funciona en producción (12 dic 2026), en modo Prueba hasta publicarlo con el dominio;
+  Google ya está publicado y abierto a todos (12 dic 2026, con la web en closeteca.netlify.app);
   falta Apple
 - [x] Sincronización local ↔ Supabase (local-first, cola de cambios offline, lápidas, URLs firmadas)
 - [x] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime): un aviso sin datos por
