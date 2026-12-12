@@ -24,9 +24,9 @@
           "organizador",
           "ropero"
         ],
-        "marketingUrl": "https://closeteca.com/es",
-        "supportUrl": "https://closeteca.com/es",
-        "privacyPolicyUrl": "https://closeteca.com/es/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/es",
+        "supportUrl": "https://closeteca.netlify.app/es",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/es/privacy"
       },
       "en-US": {
         "title": "Closeteca: Closet Organizer",
@@ -46,9 +46,9 @@
           "planner",
           "diary"
         ],
-        "marketingUrl": "https://closeteca.com/en",
-        "supportUrl": "https://closeteca.com/en",
-        "privacyPolicyUrl": "https://closeteca.com/en/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/en",
+        "supportUrl": "https://closeteca.netlify.app/en",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/en/privacy"
       },
       "fr-FR": {
         "title": "Closeteca : dressing virtuel",
@@ -67,9 +67,9 @@
           "look",
           "armoire"
         ],
-        "marketingUrl": "https://closeteca.com/fr",
-        "supportUrl": "https://closeteca.com/fr",
-        "privacyPolicyUrl": "https://closeteca.com/fr/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/fr",
+        "supportUrl": "https://closeteca.netlify.app/fr",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/fr/privacy"
       },
       "it": {
         "title": "Closeteca: armadio virtuale",
@@ -88,9 +88,9 @@
           "look",
           "guardaroba"
         ],
-        "marketingUrl": "https://closeteca.com/it",
-        "supportUrl": "https://closeteca.com/it",
-        "privacyPolicyUrl": "https://closeteca.com/it/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/it",
+        "supportUrl": "https://closeteca.netlify.app/it",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/it/privacy"
       },
       "de-DE": {
         "title": "Closeteca: Digitaler Schrank",
@@ -109,9 +109,9 @@
           "Look",
           "Garderobe"
         ],
-        "marketingUrl": "https://closeteca.com/de",
-        "supportUrl": "https://closeteca.com/de",
-        "privacyPolicyUrl": "https://closeteca.com/de/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/de",
+        "supportUrl": "https://closeteca.netlify.app/de",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/de/privacy"
       },
       "pt-PT": {
         "title": "Closeteca: roupeiro virtual",
@@ -130,9 +130,9 @@
           "guarda-roupa",
           "vestir"
         ],
-        "marketingUrl": "https://closeteca.com/pt",
-        "supportUrl": "https://closeteca.com/pt",
-        "privacyPolicyUrl": "https://closeteca.com/pt/privacy"
+        "marketingUrl": "https://closeteca.netlify.app/pt",
+        "supportUrl": "https://closeteca.netlify.app/pt",
+        "privacyPolicyUrl": "https://closeteca.netlify.app/pt/privacy"
       }
     }
   }

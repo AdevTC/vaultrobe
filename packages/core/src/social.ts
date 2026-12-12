@@ -425,7 +425,11 @@ export function shopLink(url: string, campaign = 'where_from'): string {
 // Privacy defaults and the public page
 // ---------------------------------------------------------------------------------------------
 
-export const PUBLIC_WEB = 'https://closeteca.com';
+/**
+ * The website: legal pages, account deletion and public profiles. On Netlify's free address until we
+ * buy closeteca.com (LAUNCH, step 2); then this changes with apps/web/.env.production.
+ */
+export const PUBLIC_WEB = 'https://closeteca.netlify.app';
 
 export const profileUrl = (handle: string) => `${PUBLIC_WEB}/u/${encodeURIComponent(handle)}`;
 
@@ -489,7 +493,7 @@ export interface PublicGarment {
   url?: string;
 }
 
-/** closeteca.com/u/<handle>. Private accounts show their name and nothing else. */
+/** <web>/u/<handle>. Private accounts show their name and nothing else. */
 export interface PublicProfile {
   handle: string;
   name: string;

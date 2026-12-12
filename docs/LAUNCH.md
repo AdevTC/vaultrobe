@@ -65,7 +65,8 @@ compra más adelante: se añade al mismo proyecto y el subdominio sigue funciona
 - Google se publica con el subdominio (paso 12.4).
 - Lo único que de verdad necesita dominio propio es el correo propio (paso 8). Sin él, la gente
   nueva entra con Google; el paso 8 explica una solución provisional.
-- Al cambiar al dominio: actualizo `NEXT_PUBLIC_SITE_URL`, los enlaces de la app y de las fichas,
+- Al cambiar al dominio: actualizo `NEXT_PUBLIC_SITE_URL`, los enlaces de la app (`PUBLIC_WEB` en
+  `packages/core/src/social.ts`, con una versión nueva) y de las fichas,
   y tú cambias los de la marca de Google (paso 12.4).
 
 - [ ] **Compra `closeteca.com`** (cuando quieras). Recomiendo Cloudflare Registrar, que vende a precio de coste y
